@@ -263,66 +263,15 @@
             display: none;
         }
 
-        .glass-cursor-card {
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 99999;
-            pointer-events: none;
-            padding: 0.75rem 1.5rem;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 9999px;
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
-            transform: translate(-50%, -50%) scale(0);
-            opacity: 0;
-            will-change: transform, opacity;
-            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-                        background 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-                        border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-                        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .glass-cursor-card.active { opacity: 1; }
-        .glass-cursor-card.dark-mode {
-            background: rgba(0, 0, 0, 0.82);
-            border-color: rgba(255, 255, 255, 0.08);
-            box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-        }
-        .cursor-card-text {
-            font-family: 'General Sans', -apple-system, sans-serif;
-            font-size: 0.85rem;
-            font-weight: 500;
-            letter-spacing: 0.06em;
-            color: #39FF14;
-            text-transform: uppercase;
-            white-space: nowrap;
-            text-shadow: 0 0 8px rgba(57, 255, 20, 0.45);
-        }
-        .cursor-card-text .text-white {
-            color: #ffffff;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-        }
-        .cursor-ring-outline {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 48px;
-            height: 48px;
-            border: 1.5px solid rgba(255, 255, 255, 0.45);
-            border-radius: 50%;
-            z-index: 99998;
-            pointer-events: none;
-            transform: translate(-50%, -50%) scale(0);
-            opacity: 0;
-            will-change: transform, opacity;
-            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-                        border-color 0.4s ease;
-        }
-        .cursor-ring-outline.active { opacity: 1; }
-        .cursor-ring-outline.expanded {
-            border-color: rgba(255, 255, 255, 0.15);
+        @media (any-pointer: fine) {
+            body {
+                --aim-cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M16%206v6m0%208v6M6%2016h6m8%200h6%22%20fill%3D%22none%22%20stroke%3D%22%23101010%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M16%206v6m0%208v6M6%2016h6m8%200h6%22%20fill%3D%22none%22%20stroke%3D%22%2339ff14%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E") 16 16;
+                cursor: var(--aim-cursor), crosshair;
+            }
+            .hero-btn,
+            .footer-container a {
+                cursor: var(--aim-cursor), pointer;
+            }
         }
 
         .hero-title .word-wrapper {
@@ -384,7 +333,7 @@
     <footer class="footer-container">
         <div class="footer-top">
             <h2 class="footer-title">Stay in Touch</h2>
-            <h2 class="footer-title quote">Think. Build. Repeat.</h2>
+            <h2 class="footer-title quote">Play. Sleep. Repeat.</h2>
         </div>
 
         <hr class="footer-divider">
@@ -429,12 +378,6 @@
             tabindex="-1"
             hidden
         ></iframe>
-    </div>
-
-    <div id="cursor-ring" class="cursor-ring-outline" aria-hidden="true"></div>
-
-    <div id="glass-card" class="glass-cursor-card" aria-hidden="true">
-        <span class="cursor-card-text" lang="mn"><span class="text-white">Сайн</span> байна уу!</span>
     </div>
 
     <script>
@@ -505,99 +448,6 @@
                         heroTitle.appendChild(wrapper);
                     }
                 });
-            }
-
-            // Летающий оутлайновый белый кружок и стеклянная плашка за курсором (LERP-физика)
-            const glassCard = document.getElementById('glass-card');
-            const cursorRing = document.getElementById('cursor-ring');
-
-            if (glassCard && cursorRing) {
-                let mouseX = window.innerWidth / 2;
-                let mouseY = window.innerHeight / 2;
-
-                // Координаты для плашки (медленное движение)
-                let cardX = mouseX;
-                let cardY = mouseY;
-
-                // Координаты для кружка (более быстрое движение)
-                let ringX = mouseX;
-                let ringY = mouseY;
-
-                let isFirstMove = true;
-                let scale = 0;
-                let cardScale = 0;
-                let targetScale = 0;
-                let isHoveringBtn = false; // Флаг наведения на кнопку Book a Demo
-
-                // Отслеживаем координаты курсора
-                document.addEventListener('mousemove', (e) => {
-                    mouseX = e.clientX;
-                    mouseY = e.clientY;
-
-                    if (isFirstMove) {
-                        // Мгновенно позиционируем при первом движении, чтобы избежать "прыжка"
-                        cardX = mouseX;
-                        cardY = mouseY;
-                        ringX = mouseX;
-                        ringY = mouseY;
-                        isFirstMove = false;
-                        glassCard.classList.add('active');
-                        cursorRing.classList.add('active');
-                    }
-
-                    targetScale = 1;
-                });
-
-                // Плавное скрытие при выходе курсора за пределы экрана
-                document.addEventListener('mouseleave', () => {
-                    targetScale = 0;
-                });
-
-                // Плавное появление при возвращении курсора в окно
-                document.addEventListener('mouseenter', () => {
-                    targetScale = 1;
-                });
-
-                // Слушатели наведения на кнопку "Book a demo" для переключения режимов
-                const heroBtn = document.querySelector('.hero-btn');
-                if (heroBtn) {
-                    heroBtn.addEventListener('mouseenter', () => {
-                        isHoveringBtn = true;
-                        cursorRing.classList.add('expanded'); // Добавляем класс расширения кружка в CSS
-                    });
-                    heroBtn.addEventListener('mouseleave', () => {
-                        isHoveringBtn = false;
-                        cursorRing.classList.remove('expanded'); // Сброс расширения кружка
-                    });
-                }
-
-                // Системный цикл анимации (60-120 кадров/сек) для сглаживания
-                const updatePhysics = () => {
-                    // Мягкое отставание плашки: коэффициент LERP 0.08
-                    cardX += (mouseX - cardX) * 0.08;
-                    cardY += (mouseY - cardY) * 0.08;
-
-                    // Кружок следует за курсором мгновенно и без задержки
-                    ringX = mouseX;
-                    ringY = mouseY;
-
-                    // Интерполируем масштаб для плавного появления/исчезновения
-                    scale += (targetScale - scale) * 0.15;
-                    const targetCardScale = isHoveringBtn ? 0 : targetScale;
-                    cardScale += (targetCardScale - cardScale) * 0.15;
-
-                    // Масштаб кружка (если навели на кнопку, он увеличивается до 1.6 через класс expanded)
-                    // Но мы всё еще перемножаем его на общий scale, чтобы кружок сжался в 0 при выходе с экрана
-                    const currentRingScale = cursorRing.classList.contains('expanded') ? 1.6 * scale : scale;
-
-                    // Применяем аппаратную 3D-трансформацию
-                    glassCard.style.transform = `translate3d(${cardX}px, ${cardY}px, 0) translate(-50%, -50%) scale(${cardScale})`;
-                    cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${currentRingScale})`;
-
-                    requestAnimationFrame(updatePhysics);
-                };
-
-                updatePhysics();
             }
         });
     </script>
